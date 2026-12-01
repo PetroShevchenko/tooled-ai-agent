@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1130" width="1500" height="1130" role="img" aria-labelledby="t d">
+<title id="t">tooled-ai-agent — UML class diagram</title>
+<desc id="d">Classes of the tooled_ai_agent package and their relationships: Agent uses Config, LLMConfig, ToolRegistry and SessionLog; tools inherit from the abstract Tool class.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker>
+<marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path d="M1 1L13 7L1 13z" fill="#fff" stroke="#334155" stroke-width="1.4"/></marker>
+<marker id="dia" viewBox="0 0 20 12" refX="1" refY="6" markerWidth="20" markerHeight="12" orient="auto-start-reverse"><path d="M1 6L10 1L19 6L10 11z" fill="#334155" stroke="#334155"/></marker>
+<marker id="odia" viewBox="0 0 20 12" refX="1" refY="6" markerWidth="20" markerHeight="12" orient="auto-start-reverse"><path d="M1 6L10 1L19 6L10 11z" fill="#fff" stroke="#334155" stroke-width="1.3"/></marker>
+</defs>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"DejaVu Sans",sans-serif;fill:#0f172a}
+.m{font-family:ui-monospace,"DejaVu Sans Mono",Consolas,monospace;font-size:12px;fill:#1e293b}
+.cn{font-size:15px;font-weight:700}.st{font-size:12px;fill:#475569}.lb{font-size:12px;fill:#334155}
+.pn{font-family:ui-monospace,"DejaVu Sans Mono",Consolas,monospace;font-size:13px;font-weight:700;fill:#64748b}
+.pkg{fill:none;stroke:#cbd5e1;stroke-width:1.5;stroke-dasharray:8 5}
+.box{stroke-width:1.5}.sep{stroke-width:1}
+.c .box{fill:#dcfce7;stroke:#16a34a}.c .sep{stroke:#16a34a}
+.cfg .box{fill:#fef9c3;stroke:#ca8a04}.cfg .sep{stroke:#ca8a04}
+.abs .box,.tl .box{fill:#ffedd5;stroke:#ea580c}.abs .sep,.tl .sep{stroke:#ea580c}
+.ses .box{fill:#dbeafe;stroke:#2563eb}.ses .sep{stroke:#2563eb}
+.ui .box{fill:#f1f5f9;stroke:#64748b}.ui .sep{stroke:#64748b}
+.ext .box{fill:#f3e8ff;stroke:#9333ea}.ext .sep{stroke:#9333ea}
+.rel{fill:none;stroke:#334155;stroke-width:1.5}
+</style>
+<rect width="1500" height="1130" fill="#fff"/>
+<text x="750.0" y="36" text-anchor="middle" style="font-size:22px;font-weight:700">tooled-ai-agent — UML class diagram</text>
+<rect x="30" y="60" width="330" height="330" rx="8" class="pkg"/><text x="42" y="80" class="pn">cli.py / commands.py</text>
+<rect x="30" y="420" width="420" height="680" rx="8" class="pkg"/><text x="42" y="440" class="pn">core/config.py</text>
+<rect x="480" y="60" width="520" height="520" rx="8" class="pkg"/><text x="492" y="80" class="pn">core/agent.py</text>
+<rect x="480" y="610" width="520" height="490" rx="8" class="pkg"/><text x="492" y="630" class="pn">core/tool.py · tools/</text>
+<rect x="1030" y="60" width="440" height="1040" rx="8" class="pkg"/><text x="1042" y="80" class="pn">core/session.py</text>
+<g class="ui"><rect x="50" y="95" width="290" height="147" rx="4" class="box"/>
+<text x="195.0" y="115" class="st" text-anchor="middle">«module»</text>
+<text x="195.0" y="133" class="cn" text-anchor="middle">cli</text>
+<line x1="50" y1="141" x2="340" y2="141" class="sep"/>
+<line x1="50" y1="166" x2="340" y2="166" class="sep"/>
+<text x="60" y="184" class="m">+main()</text>
+<text x="60" y="201" class="m">+parse_arguments() -&gt; Namespace</text>
+<text x="60" y="218" class="m">+config_path(cli_path) -&gt; Path</text>
+<text x="60" y="235" class="m">+read_input() -&gt; str | None</text>
+</g>
+<g class="ui"><rect x="50" y="272" width="290" height="113" rx="4" class="box"/>
+<text x="195.0" y="292" class="st" text-anchor="middle">«module»</text>
+<text x="195.0" y="310" class="cn" text-anchor="middle">commands</text>
+<line x1="50" y1="318" x2="340" y2="318" class="sep"/>
+<text x="60" y="336" class="m">+COMMANDS: list[tuple]</text>
+<line x1="50" y1="343" x2="340" y2="343" class="sep"/>
+<text x="60" y="361" class="m">+handle_command(text, agent, session)</text>
+<text x="60" y="378" class="m">+print_models(config, current)</text>
+</g>
+<g class="cfg"><rect x="50" y="455" width="380" height="147" rx="4" class="box"/>
+<text x="240.0" y="475" class="st" text-anchor="middle">«dataclass»</text>
+<text x="240.0" y="493" class="cn" text-anchor="middle">Config</text>
+<line x1="50" y1="501" x2="430" y2="501" class="sep"/>
+<text x="60" y="519" class="m">+models: dict[str, LLMConfig]</text>
+<text x="60" y="536" class="m">+default_model: str</text>
+<text x="60" y="553" class="m">+agent: AgentConfig</text>
+<line x1="50" y1="560" x2="430" y2="560" class="sep"/>
+<text x="60" y="578" class="m" text-decoration="underline">+load(path) -&gt; Config</text>
+<text x="60" y="595" class="m">+get_model(name) -&gt; LLMConfig</text>
+</g>
+<g class="cfg"><rect x="50" y="760" width="230" height="147" rx="4" class="box"/>
+<text x="165.0" y="780" class="st" text-anchor="middle">«dataclass»</text>
+<text x="165.0" y="798" class="cn" text-anchor="middle">LLMConfig</text>
+<line x1="50" y1="806" x2="280" y2="806" class="sep"/>
+<text x="60" y="824" class="m">+name: str</text>
+<text x="60" y="841" class="m">+model: str</text>
+<text x="60" y="858" class="m">+temperature: float | None</text>
+<text x="60" y="875" class="m">+extra: dict[str, Any]</text>
+<line x1="50" y1="882" x2="280" y2="882" class="sep"/>
+</g>
+<g class="cfg"><rect x="50" y="945" width="230" height="130" rx="4" class="box"/>
+<text x="165.0" y="965" class="st" text-anchor="middle">«dataclass»</text>
+<text x="165.0" y="983" class="cn" text-anchor="middle">AgentConfig</text>
+<line x1="50" y1="991" x2="280" y2="991" class="sep"/>
+<text x="60" y="1009" class="m">+max_steps: int = 10</text>
+<text x="60" y="1026" class="m">+verbose: bool = True</text>
+<text x="60" y="1043" class="m">+system_prompt: str</text>
+<line x1="50" y1="1050" x2="280" y2="1050" class="sep"/>
+</g>
+<g class="c"><rect x="500" y="95" width="270" height="250" rx="4" class="box"/>
+<text x="635.0" y="117" class="cn" text-anchor="middle">Agent</text>
+<line x1="500" y1="125" x2="770" y2="125" class="sep"/>
+<text x="510" y="143" class="m">+config: Config</text>
+<text x="510" y="160" class="m">+tools: ToolRegistry</text>
+<text x="510" y="177" class="m">+llm: LLMConfig</text>
+<text x="510" y="194" class="m">+messages: list[dict]</text>
+<text x="510" y="211" class="m">+session_tokens: dict</text>
+<text x="510" y="228" class="m">+last_tokens: dict</text>
+<text x="510" y="245" class="m">+session: SessionLog | None</text>
+<line x1="500" y1="252" x2="770" y2="252" class="sep"/>
+<text x="510" y="270" class="m">+set_model(name: str)</text>
+<text x="510" y="287" class="m">+reset()</text>
+<text x="510" y="304" class="m">+run(task: str) -&gt; str</text>
+<text x="510" y="321" class="m">-_call_llm() -&gt; Any</text>
+<text x="510" y="338" class="m">-_handle_tool_call(step, call)</text>
+</g>
+<g class="c"><rect x="838" y="95" width="160" height="131" rx="4" class="box"/>
+<text x="918.0" y="117" class="cn" text-anchor="middle">Spinner</text>
+<line x1="838" y1="125" x2="998" y2="125" class="sep"/>
+<text x="848" y="143" class="m">+FRAMES: str</text>
+<text x="848" y="160" class="m">+text: str</text>
+<line x1="838" y1="167" x2="998" y2="167" class="sep"/>
+<text x="848" y="185" class="m">+__enter__()</text>
+<text x="848" y="202" class="m">+__exit__()</text>
+<text x="848" y="219" class="m">-_spin()</text>
+</g>
+<g class="ext"><rect x="838" y="330" width="160" height="96" rx="4" class="box"/>
+<text x="918.0" y="350" class="st" text-anchor="middle">«external»</text>
+<text x="918.0" y="368" class="cn" text-anchor="middle">litellm</text>
+<line x1="838" y1="376" x2="998" y2="376" class="sep"/>
+<line x1="838" y1="401" x2="998" y2="401" class="sep"/>
+<text x="848" y="419" class="m">+completion(**params)</text>
+</g>
+<g class="c"><rect x="500" y="645" width="230" height="114" rx="4" class="box"/>
+<text x="615.0" y="667" class="cn" text-anchor="middle">ToolRegistry</text>
+<line x1="500" y1="675" x2="730" y2="675" class="sep"/>
+<text x="510" y="693" class="m">-_tools: dict[str, Tool]</text>
+<line x1="500" y1="700" x2="730" y2="700" class="sep"/>
+<text x="510" y="718" class="m">+register(tool: Tool)</text>
+<text x="510" y="735" class="m">+schemas() -&gt; list[dict]</text>
+<text x="510" y="752" class="m">+execute(name, args) -&gt; str</text>
+</g>
+<g class="abs"><rect x="770" y="645" width="225" height="147" rx="4" class="box"/>
+<text x="882.5" y="665" class="st" text-anchor="middle">«abstract»</text>
+<text x="882.5" y="683" class="cn" text-anchor="middle" font-style="italic">Tool</text>
+<line x1="770" y1="691" x2="995" y2="691" class="sep"/>
+<text x="780" y="709" class="m">+name: str</text>
+<text x="780" y="726" class="m">+description: str</text>
+<text x="780" y="743" class="m">+parameters: dict</text>
+<line x1="770" y1="750" x2="995" y2="750" class="sep"/>
+<text x="780" y="768" class="m" font-style="italic">+run(**kwargs) -&gt; str</text>
+<text x="780" y="785" class="m">+schema() -&gt; dict</text>
+</g>
+<g class="tl"><rect x="500" y="925" width="230" height="97" rx="4" class="box"/>
+<text x="615.0" y="947" class="cn" text-anchor="middle">CalculatorTool</text>
+<line x1="500" y1="955" x2="730" y2="955" class="sep"/>
+<text x="510" y="973" class="m">-_OPS: dict</text>
+<line x1="500" y1="980" x2="730" y2="980" class="sep"/>
+<text x="510" y="998" class="m">+run(expression) -&gt; str</text>
+<text x="510" y="1015" class="m">-_eval(node) -&gt; float</text>
+</g>
+<g class="tl"><rect x="770" y="925" width="225" height="80" rx="4" class="box"/>
+<text x="882.5" y="947" class="cn" text-anchor="middle">CurrentTimeTool</text>
+<line x1="770" y1="955" x2="995" y2="955" class="sep"/>
+<line x1="770" y1="980" x2="995" y2="980" class="sep"/>
+<text x="780" y="998" class="m">+run(timezone=None) -&gt; str</text>
+</g>
+<g class="ses"><rect x="1050" y="95" width="400" height="250" rx="4" class="box"/>
+<text x="1250.0" y="117" class="cn" text-anchor="middle">SessionLog</text>
+<line x1="1050" y1="125" x2="1450" y2="125" class="sep"/>
+<text x="1060" y="143" class="m">+model_name: str</text>
+<text x="1060" y="160" class="m">+model_id: str</text>
+<text x="1060" y="177" class="m">+started: datetime</text>
+<text x="1060" y="194" class="m">+jsonl_path: Path | None</text>
+<text x="1060" y="211" class="m">+md_path: Path | None</text>
+<line x1="1050" y1="218" x2="1450" y2="218" class="sep"/>
+<text x="1060" y="236" class="m">+log_user(text)</text>
+<text x="1060" y="253" class="m">+log_tool(name, args, result)</text>
+<text x="1060" y="270" class="m">+log_answer(text, tokens_in, tokens_out)</text>
+<text x="1060" y="287" class="m">+log_event(kind, text, **data)</text>
+<text x="1060" y="304" class="m">-_create_files(first_question)</text>
+<text x="1060" y="321" class="m">-_event(kind, **data)</text>
+<text x="1060" y="338" class="m">-_md(text)</text>
+</g>
+<g class="ses"><rect x="1050" y="530" width="400" height="147" rx="4" class="box"/>
+<text x="1250.0" y="550" class="st" text-anchor="middle">«module functions»</text>
+<text x="1250.0" y="568" class="cn" text-anchor="middle">session</text>
+<line x1="1050" y1="576" x2="1450" y2="576" class="sep"/>
+<text x="1060" y="594" class="m">+QUESTION_MARK = "## ❯ "</text>
+<line x1="1050" y1="601" x2="1450" y2="601" class="sep"/>
+<text x="1060" y="619" class="m">+sessions_dir() -&gt; Path</text>
+<text x="1060" y="636" class="m">+slugify(text) -&gt; str</text>
+<text x="1060" y="653" class="m">+list_sessions(limit=10) -&gt; list[SessionInfo]</text>
+<text x="1060" y="670" class="m">+search(query, limit=20) -&gt; list[SearchHit]</text>
+</g>
+<g class="ses"><rect x="1050" y="800" width="180" height="130" rx="4" class="box"/>
+<text x="1140.0" y="820" class="st" text-anchor="middle">«dataclass»</text>
+<text x="1140.0" y="838" class="cn" text-anchor="middle">SessionInfo</text>
+<line x1="1050" y1="846" x2="1230" y2="846" class="sep"/>
+<text x="1060" y="864" class="m">+path: Path</text>
+<text x="1060" y="881" class="m">+title: str</text>
+<text x="1060" y="898" class="m">+date: str</text>
+<line x1="1050" y1="905" x2="1230" y2="905" class="sep"/>
+</g>
+<g class="ses"><rect x="1270" y="800" width="180" height="147" rx="4" class="box"/>
+<text x="1360.0" y="820" class="st" text-anchor="middle">«dataclass»</text>
+<text x="1360.0" y="838" class="cn" text-anchor="middle">SearchHit</text>
+<line x1="1270" y1="846" x2="1450" y2="846" class="sep"/>
+<text x="1280" y="864" class="m">+path: Path</text>
+<text x="1280" y="881" class="m">+line_no: int</text>
+<text x="1280" y="898" class="m">+date: str</text>
+<text x="1280" y="915" class="m">+question: str</text>
+<line x1="1270" y1="922" x2="1450" y2="922" class="sep"/>
+</g>
+<path d="M110 602 L116 611 L110 620 L104 611z" fill="#334155" stroke="#334155" stroke-width="1.3"/>
+<path d="M110.0 620.0 L110.0 760.0" class="rel" marker-end="url(#arrow)"/>
+<text x="118" y="642" class="lb" text-anchor="start">models 1..*</text>
+<path d="M400 602 L406 611 L400 620 L394 611z" fill="#334155" stroke="#334155" stroke-width="1.3"/>
+<path d="M400.0 620.0 L400.0 1010.0 L280.0 1010.0" class="rel" marker-end="url(#arrow)"/>
+<text x="392" y="900" class="lb" text-anchor="end">agent 1</text>
+<path d="M500.0 170.0 L430.0 170.0 L430.0 455.0" class="rel" marker-end="url(#arrow)"/>
+<text x="436" y="300" class="lb" text-anchor="start">config</text>
+<path d="M500.0 200.0 L450.0 200.0 L450.0 790.0 L280.0 790.0" class="rel" marker-end="url(#arrow)"/>
+<text x="290" y="782" class="lb" text-anchor="start">llm</text>
+<path d="M690.0 345.0 L690.0 645.0" class="rel" marker-end="url(#arrow)"/>
+<text x="698" y="598" class="lb" text-anchor="start">tools 1</text>
+<path d="M730 700 L739 694 L748 700 L739 706z" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+<path d="M748.0 700.0 L770.0 700.0" class="rel" marker-end="url(#arrow)"/>
+<text x="766" y="690" class="lb" text-anchor="end">0..*</text>
+<path d="M615.0 925.0 L615.0 895.0 L882.0 895.0 L882.0 792.0" class="rel" marker-end="url(#tri)"/>
+<path d="M882.0 925.0 L882.0 792.0" class="rel"/>
+<path d="M770.0 270.0 L1012.0 270.0 L1012.0 160.0 L1050.0 160.0" class="rel" marker-end="url(#arrow)"/>
+<text x="807" y="262" class="lb" text-anchor="middle">session 0..1</text>
+<path d="M770.0 130.0 L838.0 130.0" class="rel" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="804" y="122" class="lb" text-anchor="middle">«use»</text>
+<path d="M770.0 350.0 L838.0 350.0" class="rel" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="804" y="342" class="lb" text-anchor="middle">«call»</text>
+<path d="M340.0 120.0 L500.0 120.0" class="rel" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="420" y="112" class="lb" text-anchor="middle">«create»</text>
+<path d="M190.0 242.0 L190.0 272.0" class="rel" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="198" y="262" class="lb" text-anchor="start">«use»</text>
+<path d="M340.0 210.0 L380.0 210.0 L380.0 455.0" class="rel" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="374" y="408" class="lb" text-anchor="end">«create»</text>
+<path d="M1140.0 677.0 L1140.0 800.0" class="rel" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="1148" y="785" class="lb" text-anchor="start">«create»</text>
+<path d="M1360.0 677.0 L1360.0 800.0" class="rel" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="1368" y="785" class="lb" text-anchor="start">«create»</text>
+<text x="1050" y="990" class="lb" style="font-weight:700">Notation</text>
+<text x="1050" y="1010" class="m">◆—&gt;</text><text x="1110" y="1010" class="lb">composition (owns parts)</text>
+<text x="1050" y="1027" class="m">◇—&gt;</text><text x="1110" y="1027" class="lb">aggregation (holds)</text>
+<text x="1050" y="1044" class="m">—▷</text><text x="1110" y="1044" class="lb">inheritance</text>
+<text x="1050" y="1061" class="m">—&gt;</text><text x="1110" y="1061" class="lb">association (attribute)</text>
+<text x="1050" y="1078" class="m">- - -&gt;</text><text x="1110" y="1078" class="lb">dependency (uses)</text>
+<text x="1280" y="1010" class="m">+ public</text><text x="1280" y="1027" class="m">- internal</text><text x="1280" y="1044" class="m" font-style="italic">italic</text><text x="1340" y="1044" class="lb">abstract</text><text x="1280" y="1061" class="m" text-decoration="underline">underline</text><text x="1360" y="1061" class="lb">classmethod</text>
+</svg>

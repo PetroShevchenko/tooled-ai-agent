@@ -60,10 +60,11 @@ git stash pop      # restore your changes
 **Practice:** ask the agent 3–4 questions, find one of them with `/search`
 and open the saved conversation as an `.md` file.
 
-### [Lesson 2. How the agent talks to the model](lessons/02-how-the-agent-talks-to-the-model.md) 🚧
+### [Lesson 2. How the agent talks to the model](lessons/02-how-the-agent-talks-to-the-model.md)
 
 **Goal:** understand what happens during a single model call.
 
+- System prompt: a first experiment
 - Project structure
 - `config.toml`: where it comes from, how to change it, model profiles
 - The `completion()` call and message roles: `system`, `user`, `assistant`

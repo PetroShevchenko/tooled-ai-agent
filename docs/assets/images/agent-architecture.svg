@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 650" width="1280" height="650" role="img" aria-labelledby="title desc">
+<title id="title">How tooled-ai-agent works</title>
+<desc id="desc">You ask a question in the terminal. The agent sends it to the language model together with a list of tools. The model either answers or asks for a tool; the agent runs it and sends the result back to the model. The final answer appears in the terminal, and the conversation is saved to history. The agent reads its settings from config.toml.</desc>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"DejaVu Sans",sans-serif;fill:#0f172a}
+.h{font-size:18px;font-weight:700}.t{font-size:14px}.s{font-size:13px;fill:#334155}
+.c{font-family:ui-monospace,"DejaVu Sans Mono",Consolas,monospace;font-size:12px;fill:#64748b}
+.title{font-size:24px;font-weight:700}.sub{font-size:15px;fill:#475569}
+.a{stroke:#475569;stroke-width:2;fill:none}
+.user{fill:#f1f5f9;stroke:#64748b;stroke-width:1.5}.ui{fill:#dbeafe;stroke:#2563eb;stroke-width:1.5}
+.core{fill:#dcfce7;stroke:#16a34a;stroke-width:3}.cfg{fill:#fef9c3;stroke:#ca8a04;stroke-width:1.5}
+.ext{fill:#ffedd5;stroke:#ea580c;stroke-width:1.5}.tool{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}
+.b{fill:#0f172a;stroke:#ffffff;stroke-width:2}.bn{font-size:13px;font-weight:700;fill:#ffffff}
+</style>
+<rect width="1280" height="650" rx="16" fill="#ffffff"/>
+<text x="640" y="42" class="title" text-anchor="middle">How tooled-ai-agent works</text>
+<text x="640" y="68" class="sub" text-anchor="middle">The agent is the go-between for you, the language model and the tools</text>
+
+<!-- Settings -->
+<rect x="530" y="95" width="220" height="75" rx="12" class="cfg"/>
+<text x="640" y="122" class="h" text-anchor="middle">Settings</text>
+<text x="640" y="142" class="s" text-anchor="middle">which model, how to behave</text>
+<text x="640" y="160" class="c" text-anchor="middle">config.toml</text>
+<line x1="640" y1="170" x2="640" y2="223" class="a" marker-end="url(#m)"/>
+
+<!-- You -->
+<rect x="40" y="225" width="150" height="160" rx="12" class="user"/>
+<text x="115" y="255" class="h" text-anchor="middle">You</text>
+<circle cx="115" cy="292" r="17" fill="#64748b"/><path d="M85 348q0-34 30-34t30 34z" fill="#64748b"/>
+
+<!-- Chat -->
+<rect x="270" y="225" width="200" height="160" rx="12" class="ui"/>
+<text x="370" y="262" class="h" text-anchor="middle">Terminal chat</text>
+<text x="370" y="292" class="t" text-anchor="middle">where you type questions</text>
+<text x="370" y="312" class="t" text-anchor="middle">and read answers</text>
+<text x="370" y="365" class="c" text-anchor="middle">cli.py</text>
+
+<!-- Agent -->
+<rect x="550" y="225" width="240" height="160" rx="12" class="core"/>
+<text x="670" y="262" class="h" text-anchor="middle">Agent</text>
+<text x="670" y="292" class="t" text-anchor="middle">remembers the conversation,</text>
+<text x="670" y="312" class="t" text-anchor="middle">talks to the model,</text>
+<text x="670" y="332" class="t" text-anchor="middle">runs tools</text>
+<text x="670" y="365" class="c" text-anchor="middle">core/agent.py</text>
+
+<!-- Model -->
+<rect x="960" y="225" width="270" height="160" rx="12" class="ext"/>
+<text x="1095" y="262" class="h" text-anchor="middle">Language model</text>
+<text x="1095" y="292" class="t" text-anchor="middle">the “smart” part:</text>
+<text x="1095" y="312" class="t" text-anchor="middle">understands the question</text>
+<text x="1095" y="332" class="t" text-anchor="middle">and writes the answer</text>
+<text x="1095" y="365" class="s" text-anchor="middle">Gemini, OpenAI, Ollama…</text>
+
+<!-- Tools -->
+<rect x="550" y="465" width="240" height="120" rx="12" class="tool"/>
+<text x="670" y="500" class="h" text-anchor="middle">Tools</text>
+<text x="670" y="528" class="t" text-anchor="middle">calculator,</text>
+<text x="670" y="548" class="t" text-anchor="middle">current time…</text>
+<text x="670" y="570" class="c" text-anchor="middle">tools/</text>
+
+<!-- History -->
+<rect x="270" y="465" width="200" height="120" rx="12" class="ui"/>
+<text x="370" y="500" class="h" text-anchor="middle">Chat history</text>
+<text x="370" y="528" class="t" text-anchor="middle">every conversation</text>
+<text x="370" y="548" class="t" text-anchor="middle">is saved to a file</text>
+<line x1="370" y1="385" x2="370" y2="463" class="a" marker-end="url(#m)" stroke-dasharray="6 5"/>
+<text x="380" y="430" class="s">saves</text>
+
+<!-- Arrows: forward (y=280) and back (y=340) -->
+<line x1="192" y1="280" x2="268" y2="280" class="a" marker-end="url(#m)"/>
+<line x1="268" y1="340" x2="192" y2="340" class="a" marker-end="url(#m)"/>
+<line x1="472" y1="280" x2="548" y2="280" class="a" marker-end="url(#m)"/>
+<line x1="548" y1="340" x2="472" y2="340" class="a" marker-end="url(#m)"/>
+
+<line x1="792" y1="280" x2="958" y2="280" class="a" marker-end="url(#m)"/>
+<text x="875" y="262" class="s" text-anchor="middle">question + list</text>
+<text x="875" y="304" class="s" text-anchor="middle">of tools</text>
+<line x1="958" y1="340" x2="792" y2="340" class="a" marker-end="url(#m)"/>
+<text x="875" y="366" class="s" text-anchor="middle">answer or</text>
+<text x="875" y="382" class="s" text-anchor="middle">“call a tool”</text>
+<text x="875" y="410" class="c" text-anchor="middle">via LiteLLM</text>
+
+<line x1="640" y1="385" x2="640" y2="463" class="a" marker-end="url(#m)"/>
+<text x="625" y="430" class="s" text-anchor="end">runs</text>
+<line x1="700" y1="463" x2="700" y2="387" class="a" marker-end="url(#m)"/>
+<text x="715" y="430" class="s">result</text>
+
+<!-- Step numbers -->
+<g text-anchor="middle">
+<circle cx="230" cy="280" r="12" class="b"/><text x="230" y="285" class="bn">1</text>
+<circle cx="510" cy="280" r="12" class="b"/><text x="510" y="285" class="bn">1</text>
+<circle cx="875" cy="280" r="12" class="b"/><text x="875" y="285" class="bn">2</text>
+<circle cx="875" cy="340" r="12" class="b"/><text x="875" y="345" class="bn">3</text>
+<circle cx="640" cy="424" r="12" class="b"/><text x="640" y="429" class="bn">4</text>
+<circle cx="700" cy="424" r="12" class="b"/><text x="700" y="429" class="bn">4</text>
+<circle cx="510" cy="340" r="12" class="b"/><text x="510" y="345" class="bn">5</text>
+<circle cx="230" cy="340" r="12" class="b"/><text x="230" y="345" class="bn">5</text>
+</g>
+
+<!-- Steps -->
+<rect x="860" y="440" width="380" height="180" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="880" y="468" class="h">How the agent answers</text>
+<g class="t">
+<circle cx="890" cy="491" r="10" fill="#0f172a"/><text x="890" y="496" class="bn" text-anchor="middle">1</text>
+<text x="910" y="496">You ask a question.</text>
+<circle cx="890" cy="515" r="10" fill="#0f172a"/><text x="890" y="520" class="bn" text-anchor="middle">2</text>
+<text x="910" y="520">The agent sends it to the model.</text>
+<circle cx="890" cy="539" r="10" fill="#0f172a"/><text x="890" y="544" class="bn" text-anchor="middle">3</text>
+<text x="910" y="544">The model answers or asks for a tool.</text>
+<circle cx="890" cy="563" r="10" fill="#0f172a"/><text x="890" y="568" class="bn" text-anchor="middle">4</text>
+<text x="910" y="568">The agent runs the tool and gives</text>
+<text x="910" y="586">the result to the model — back to step 3.</text>
+<circle cx="890" cy="607" r="10" fill="#0f172a"/><text x="890" y="612" class="bn" text-anchor="middle">5</text>
+<text x="910" y="612">You get the final answer.</text>
+</g>
+</svg>
