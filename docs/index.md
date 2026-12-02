@@ -78,7 +78,7 @@ to the same question and the difference in `/usage`.
 
 ## Part 2. How the agent works
 
-### [Lesson 3. Tools (tool calling)](lessons/03-tools-tool-calling.md) 🚧
+### [Lesson 3. Tools (tool calling)](lessons/03-tools-tool-calling.md)
 
 **Goal:** understand how a model "uses" tools without running any code.
 
@@ -87,10 +87,10 @@ to the same question and the difference in `/usage`.
 - The `Tool` class and the `ToolRegistry`
 - A walk through the `calculator` tool
 - Why every tool description costs tokens in *every* request
-- The `/debug` command: raw requests and responses
+- Inspecting tools with `/tools` and requests and responses with `/debug`
 
-**Practice:** use `/debug` to find the moment the model asks for the calculator
-and the moment it receives the result.
+**Practice:** inspect the calculator description with `/tools calculator`
+and use `/debug` to see how the agent returns the result to the model.
 
 ### [Lesson 4. The agent loop](lessons/04-the-agent-loop.md) 🚧
 
