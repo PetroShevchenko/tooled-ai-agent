@@ -50,13 +50,33 @@ mkdocs serve        # open http://127.0.0.1:8000
 
 ## Quick start
 
-Requirements: Python 3.11+ and [pipx](https://pipx.pypa.io).
+1. Install the agent with one command. The script installs [uv](https://docs.astral.sh/uv/)
+   if it is missing, and uv downloads Python 3.11+ if your system has no suitable version.
 
-1. Install the agent:
+   Linux / macOS / WSL:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/PetroShevchenko/tooled-ai-agent/main/scripts/get-tooled.sh | sh
+   ```
+
+   Windows (PowerShell):
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/PetroShevchenko/tooled-ai-agent/main/scripts/get-tooled.ps1 | iex"
+   ```
+
+   To install the code of a specific lesson, set `TOOLED_REF` first, for example
+   `curl -fsSL ... | TOOLED_REF=lesson-02 sh` or `$env:TOOLED_REF = "lesson-02"` in PowerShell.
+   Run the same command again to update.
+
+   <details>
+   <summary>Already have Python 3.11+ and pipx?</summary>
 
    ```bash
    pipx install git+https://github.com/PetroShevchenko/tooled-ai-agent.git
    ```
+
+   </details>
 
 2. Connect a model — see [Pick a model](#pick-a-model). The easiest free option
    is a [local model](#local-model-free-no-account) with Ollama.
@@ -329,13 +349,18 @@ Use WSL2 (recommended) or PowerShell.
    cd tooled-ai-agent
    ```
 
-3. Install for development:
+3. Allow local scripts to run (once per user):
 
    ```powershell
-   python -m venv .venv
-   .venv\Scripts\activate
-   pip install -e ".[dev,docs]"
-   $env:LITELLM_LOCAL_MODEL_COST_MAP = "True"   # use the bundled model cost map, no network fetch
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
+
+4. Install for development:
+
+   ```powershell
+   .\install.ps1                # creates .venv and installs the package with dev and docs extras
+   . .\env.ps1 activate         # activates .venv (note the leading dot)
+   pytest                       # run tests
    ```
 
 ## Contributing
