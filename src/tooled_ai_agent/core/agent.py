@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from ..colors import GRAY, RED, RESET
+from ..colors import GRAY, RED, RESET, YELLOW
 from ..spinner import Spinner
 from .config import Config, LLMConfig
 from .session import SessionLog
@@ -28,6 +28,7 @@ class Agent:
         self.session_tokens = {"in": 0, "out": 0}
         self.last_tokens = {"in": 0, "out": 0}
         self.session: SessionLog | None = None
+        self.debug = False  # /debug: print raw requests and responses
         self.reset()
 
     # ----------------------------------------------------
@@ -50,8 +51,7 @@ class Agent:
 
         try:
             for step in range(1, self.config.agent.max_steps + 1):
-                with Spinner("Thinking"):
-                    msg = self._call_llm()
+                msg = self._call_llm(step)
                 # We must save the model's response in the history.
                 self.messages.append(msg.model_dump(exclude_none=True))
 
@@ -70,7 +70,7 @@ class Agent:
     # internal methods
     # ----------------------------------------------------
 
-    def _call_llm(self) -> Any:
+    def _call_llm(self, step: int) -> Any:
         from litellm import completion
 
         llm = self.llm
@@ -83,7 +83,12 @@ class Agent:
         if llm.temperature is not None:
             params["temperature"] = llm.temperature
 
-        response = completion(**params)
+        if self.debug:
+            _print_debug(f"→ request (step {step})", _redact(params))
+        with Spinner("Thinking"):
+            response = completion(**params)
+        if self.debug:
+            _print_debug(f"← response (step {step})", response.model_dump())
 
         usage = getattr(response, "usage", None)  # calculate token usage
         if usage:
@@ -110,3 +115,24 @@ class Agent:
 
         # tool_call_id links the result to a specific call.
         self.messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+
+
+# ----------------------------------------------------
+# debug output
+# ----------------------------------------------------
+
+_SECRET_WORDS = ("key", "token", "secret", "password", "credentials")
+
+
+def _redact(params: dict[str, Any]) -> dict[str, Any]:
+    """Hides secrets (api_key, tokens, ...) from extra parameters before printing."""
+    return {
+        k: "***" if any(word in k.lower() for word in _SECRET_WORDS) else v
+        for k, v in params.items()
+    }
+
+
+def _print_debug(title: str, data: Any) -> None:
+    """Prints a request or a response as it is sent to / received from the model."""
+    text = json.dumps(data, indent=2, ensure_ascii=False, default=str)
+    print(f"{YELLOW}{title}{RESET}\n{GRAY}{text}{RESET}")

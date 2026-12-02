@@ -12,6 +12,7 @@ COMMANDS = [
     ("/model <name>", "switch model (history is kept)"),
     ("/reset", "clear history"),
     ("/usage", "show token usage"),
+    ("/debug [on|off]", "show raw requests and responses"),
     ("/history", "recent sessions"),
     ("/search <words>", "search questions in all sessions"),
     ("empty line", "exit"),
@@ -69,6 +70,10 @@ def handle_command(text: str, agent: Agent, session: SessionLog) -> None:
             f"{GRAY}Session:{RESET} ↑ {s['in']:,} in, ↓ {s['out']:,} out, "
             f"total {s['in'] + s['out']:,}"
         )
+    elif cmd == "/debug" and arg in ("", "on", "off"):
+        agent.debug = (not agent.debug) if not arg else arg == "on"
+        state = f"{GREEN}on{RESET}" if agent.debug else f"{YELLOW}off{RESET}"
+        print(f"{GRAY}Debug mode:{RESET} {state}")
     elif cmd == "/history":
         for i, s in enumerate(list_sessions(), 1):
             print(f"  {GRAY}{i:>2}. {s.date}{RESET}  {s.title}")

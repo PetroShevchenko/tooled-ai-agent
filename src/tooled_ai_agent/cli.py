@@ -15,6 +15,7 @@ Chat commands:
     /model <name>   — switch model (stored history)
     /reset          — reset history
     /usage          — show token usage
+    /debug [on|off] — show raw requests and responses
     /history        — recent sessions
     /search <words> — search questions in all sessions
     empty lines     — exit

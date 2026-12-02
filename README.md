@@ -105,6 +105,7 @@ Commands inside the chat:
 | `/model <name>` | switch model (history is kept) |
 | `/reset` | clear history |
 | `/usage` | show token usage |
+| `/debug [on\|off]` | show raw requests and responses (no argument toggles) |
 | `/history` | recent sessions |
 | `/search <words>` | search questions in all sessions |
 | empty line | exit |
