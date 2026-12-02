@@ -106,6 +106,7 @@ Commands inside the chat:
 | `/reset` | clear history |
 | `/usage` | show token usage |
 | `/debug [on\|off]` | show raw requests and responses (no argument toggles) |
+| `/tools [name]` | list tools, or show one tool's description and parameters |
 | `/history` | recent sessions |
 | `/search <words>` | search questions in all sessions |
 | empty line | exit |

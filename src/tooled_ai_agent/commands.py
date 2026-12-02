@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from .colors import GRAY, GREEN, RED, RESET, YELLOW
-from .core import Agent, Config
+from .core import Agent, Config, ToolRegistry
 from .core.session import SessionLog, list_sessions, search
 
 COMMANDS = [
@@ -13,6 +13,7 @@ COMMANDS = [
     ("/reset", "clear history"),
     ("/usage", "show token usage"),
     ("/debug [on|off]", "show raw requests and responses"),
+    ("/tools [name]", "list tools, or show one tool as the model sees it"),
     ("/history", "recent sessions"),
     ("/search <words>", "search questions in all sessions"),
     ("empty line", "exit"),
@@ -32,6 +33,37 @@ def print_models(config: Config, current: str | None = None) -> None:
             marks.append("current")
         suffix = f"  ({', '.join(marks)})" if marks else ""
         print(f"  {name:<10} {m.model}{suffix}")
+
+
+def first_sentence(text: str) -> str:
+    head, dot, _ = text.strip().partition(". ")
+    return head + ("." if dot else "")
+
+
+def show_tools(tools: ToolRegistry, name: str = "") -> None:
+    if not name:
+        width = max((len(t.name) for t in tools), default=0)
+        for t in tools:
+            print(
+                f"  {YELLOW}{t.name:<{width}}{RESET}  {GRAY}{first_sentence(t.description)}{RESET}"
+            )
+        print(f"{GRAY}Details: /tools <name>{RESET}")
+        return
+
+    tool = tools.get(name)
+    if tool is None:
+        print(f"{RED}Unknown tool '{name}'. Available: {', '.join(t.name for t in tools)}{RESET}")
+        return
+    print(f"{YELLOW}{tool.name}{RESET}\n  {tool.description}")
+    props = tool.parameters.get("properties", {})
+    required = tool.parameters.get("required", [])
+    if not props:
+        print(f"{GRAY}  No parameters.{RESET}")
+    for pname, p in props.items():
+        mark = "required" if pname in required else "optional"
+        print(f"  {GREEN}{pname}{RESET} {GRAY}({p.get('type', 'any')}, {mark}){RESET}")
+        if "description" in p:
+            print(f"    {GRAY}{p['description']}{RESET}")
 
 
 def show_help() -> None:
@@ -74,6 +106,8 @@ def handle_command(text: str, agent: Agent, session: SessionLog) -> None:
         agent.debug = (not agent.debug) if not arg else arg == "on"
         state = f"{GREEN}on{RESET}" if agent.debug else f"{YELLOW}off{RESET}"
         print(f"{GRAY}Debug mode:{RESET} {state}")
+    elif cmd == "/tools":
+        show_tools(agent.tools, arg)
     elif cmd == "/history":
         for i, s in enumerate(list_sessions(), 1):
             print(f"  {GRAY}{i:>2}. {s.date}{RESET}  {s.title}")

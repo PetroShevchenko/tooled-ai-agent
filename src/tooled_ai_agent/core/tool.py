@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from typing import Any
 
 from ..colors import RED, RESET, YELLOW
@@ -49,6 +50,12 @@ class ToolRegistry:
         if tool.name in self._tools:
             raise ValueError(f"{YELLOW}The tool '{tool.name}' is already registered{RESET}")
         self._tools[tool.name] = tool
+
+    def __iter__(self) -> Iterator[Tool]:
+        return iter(self._tools.values())
+
+    def get(self, name: str) -> Tool | None:
+        return self._tools.get(name)
 
     def schemas(self) -> list[dict[str, Any]]:
         return [t.schema() for t in self._tools.values()]

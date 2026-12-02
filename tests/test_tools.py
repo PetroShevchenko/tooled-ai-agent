@@ -42,3 +42,21 @@ def test_schema_format():
     assert schema["type"] == "function"
     assert schema["function"]["name"] == "calculator"
     assert issubclass(CalculatorTool, Tool)
+
+
+def test_tools_command_lists_and_describes(capsys):
+    from tooled_ai_agent.commands import show_tools
+
+    reg = ToolRegistry([CalculatorTool(), CurrentTimeTool()])
+    assert [t.name for t in reg] == ["calculator", "current_time"]
+
+    show_tools(reg)
+    out = capsys.readouterr().out
+    assert "calculator" in out and "current_time" in out
+
+    show_tools(reg, "current_time")
+    out = capsys.readouterr().out
+    assert "timezone" in out and "optional" in out
+
+    show_tools(reg, "nope")
+    assert "Unknown tool" in capsys.readouterr().out
