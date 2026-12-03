@@ -8,6 +8,8 @@ Run:
     ./tooled --list           # show all profiles
     ./tooled -c other.toml    # another setting file
     AGENT_MODEL=pro ./tooled  # profile through environment variable
+    ./tooled --system-prompt "Answer briefly."        # prompt as text
+    ./tooled --system-prompt prompts/reviewer.md      # prompt from a file
 
 Chat commands:
     /help           — show help message
@@ -36,6 +38,7 @@ from .colors import BOLD, CYAN, GRAY, GREEN, RED, RESET, YELLOW
 from .commands import handle_command, print_models
 from .core import Agent, Config, ToolRegistry
 from .core.session import SessionLog
+from .core.system_prompt import add_system_prompt_argument, build_system_prompt
 from .tools import CalculatorTool, CurrentTimeTool
 
 print(f"{GRAY}Loading LLM library...{RESET}\n", flush=True)
@@ -48,6 +51,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument("-m", "--model", help="profile name from config.toml")
     parser.add_argument("--list", action="store_true", help="show model profiles and exit")
+    add_system_prompt_argument(parser)
     return parser.parse_args()
 
 
@@ -106,6 +110,8 @@ def main():
 
     try:
         tools = ToolRegistry([CalculatorTool(), CurrentTimeTool()])
+        if args.system_prompt:  # the CLI option overrides config.toml
+            config.agent.system_prompt = build_system_prompt(args.system_prompt, tools)
         agent = Agent(config, tools, model=args.model)
         session = SessionLog(agent.llm.name, agent.llm.model)
         agent.session = session
