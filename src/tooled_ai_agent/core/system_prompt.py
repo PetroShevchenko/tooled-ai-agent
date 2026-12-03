@@ -23,7 +23,7 @@ def add_system_prompt_argument(parser: argparse.ArgumentParser) -> None:
         metavar="TEXT_OR_FILE",
         default=None,
         help="System prompt: text or a path to a file (.md, .txt, .prompt). "
-             "Overrides [agent] system_prompt from config.toml.",
+        "Overrides [agent] system_prompt from config.toml.",
     )
 
 
