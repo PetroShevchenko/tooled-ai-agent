@@ -92,7 +92,7 @@ to the same question and the difference in `/usage`.
 **Practice:** inspect the calculator description with `/tools calculator`
 and use `/debug` to see how the agent returns the result to the model.
 
-### [Lesson 4. The agent loop](lessons/04-the-agent-loop.md) 🚧
+### [Lesson 4. The agent loop](lessons/04-the-agent-loop.md)
 
 **Goal:** take apart the heart of the agent: the "model → tool → model" loop.
 
