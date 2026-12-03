@@ -19,6 +19,8 @@ Chat commands:
     /usage          — show token usage
     /debug [on|off] — show raw requests and responses
     /tools [name]   — list tools, or show one tool as the model sees it
+    /run <tool> [json]  — run a tool yourself; the model sees the result
+    /run --quiet ...    — run a tool, keep the result out of the history
     /history        — recent sessions
     /search <words> — search questions in all sessions
     empty lines     — exit

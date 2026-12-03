@@ -1,5 +1,6 @@
 """Slash commands of the chat."""
 
+import json
 from pathlib import Path
 
 from .colors import GRAY, GREEN, RED, RESET, YELLOW
@@ -14,6 +15,8 @@ COMMANDS = [
     ("/usage", "show token usage"),
     ("/debug [on|off]", "show raw requests and responses"),
     ("/tools [name]", "list tools, or show one tool as the model sees it"),
+    ("/run <tool> [json]", "run a tool yourself; the model sees the result"),
+    ("/run --quiet ...", "run a tool, keep the result out of the history"),
     ("/history", "recent sessions"),
     ("/search <words>", "search questions in all sessions"),
     ("empty line", "exit"),
@@ -66,10 +69,47 @@ def show_tools(tools: ToolRegistry, name: str = "") -> None:
             print(f"    {GRAY}{p['description']}{RESET}")
 
 
+def run_tool(agent: Agent, session: SessionLog | None, arg: str) -> None:
+    """/run [--quiet] <tool> [json]: the user calls a tool without the model.
+
+    By default the result goes into the history, so the next question
+    is answered with it in mind (like `!` in Claude Code).
+    --quiet only prints it: handy for checking a tool.
+    """
+    quiet = arg.startswith("--quiet")
+    if quiet:
+        arg = arg.removeprefix("--quiet").strip()
+    name, _, raw_args = arg.partition(" ")
+
+    if agent.tools.get(name) is None:
+        names = ", ".join(t.name for t in agent.tools)
+        print(f"{RED}Unknown tool '{name}'. Available: {names}{RESET}")
+        return
+    try:
+        args = json.loads(raw_args) if raw_args.strip() else {}
+    except json.JSONDecodeError as e:
+        print(f'{RED}Arguments must be JSON, e.g. {{"path": "src"}}: {e}{RESET}')
+        return
+    if not isinstance(args, dict):
+        print(f'{RED}Arguments must be a JSON object, e.g. {{"path": "src"}}{RESET}')
+        return
+
+    result = agent.tools.execute(name, args)  # same path as for the model: same sandbox
+    print(result)
+    if quiet:
+        print(f"{GRAY}(not added to the history){RESET}")
+        return
+    agent.add_tool_result(name, args, result)
+    if session:
+        session.log_tool(name, args, result)
+    print(f"{GRAY}(added to the history: the model will see it){RESET}")
+
+
 def show_help() -> None:
     print(f"{GRAY}Available commands:{RESET}")
+    width = max(len(cmd) for cmd, _ in COMMANDS)
     for cmd, desc in COMMANDS:
-        print(f"  {YELLOW}{cmd:<15}{RESET} {GRAY}{desc}{RESET}")
+        print(f"  {YELLOW}{cmd:<{width}}{RESET} {GRAY}{desc}{RESET}")
 
 
 def handle_command(text: str, agent: Agent, session: SessionLog) -> None:
@@ -108,6 +148,8 @@ def handle_command(text: str, agent: Agent, session: SessionLog) -> None:
         print(f"{GRAY}Debug mode:{RESET} {state}")
     elif cmd == "/tools":
         show_tools(agent.tools, arg)
+    elif cmd == "/run" and arg:
+        run_tool(agent, session, arg)
     elif cmd == "/history":
         for i, s in enumerate(list_sessions(), 1):
             print(f"  {GRAY}{i:>2}. {s.date}{RESET}  {s.title}")

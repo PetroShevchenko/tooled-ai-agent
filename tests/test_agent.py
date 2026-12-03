@@ -35,3 +35,29 @@ def test_debug_prints_request_and_response(capsys):
 
     handle_command("/debug off", agent, session=None)
     assert not agent.debug
+
+
+def test_run_command_adds_result_to_history(capsys):
+    agent = make_agent()
+    before = len(agent.messages)
+    handle_command('/run calculator {"expression": "6 * 7"}', agent, session=None)
+    assert "42" in capsys.readouterr().out
+    last = agent.messages[-1]
+    assert len(agent.messages) == before + 1
+    assert last["role"] == "user"  # not "tool": the model made no tool_call
+    assert "calculator" in last["content"] and "42" in last["content"]
+
+
+def test_run_command_quiet_and_errors(capsys):
+    agent = make_agent()
+    before = len(agent.messages)
+    handle_command('/run --quiet calculator {"expression": "1 + 1"}', agent, session=None)
+    assert "2" in capsys.readouterr().out
+
+    handle_command("/run nope", agent, session=None)
+    assert "Unknown tool" in capsys.readouterr().out
+    handle_command("/run calculator {bad json", agent, session=None)
+    assert "JSON" in capsys.readouterr().out
+    handle_command('/run calculator ["1 + 1"]', agent, session=None)
+    assert "JSON object" in capsys.readouterr().out
+    assert len(agent.messages) == before  # nothing reached the history

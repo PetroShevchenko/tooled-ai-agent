@@ -43,6 +43,15 @@ class Agent:
         """Clears the history, leaving the system prompt."""
         self.messages = [{"role": "system", "content": self.config.agent.system_prompt}]
 
+    def add_tool_result(self, name: str, args: dict[str, Any], result: str) -> None:
+        """Adds the result of a tool the USER ran (/run) to the history.
+
+        Role "user", not "tool": a "tool" message must answer a tool_call
+        of the model with the same id, and the model made no such call.
+        """
+        call = f"{name} {json.dumps(args, ensure_ascii=False)}"
+        self.messages.append({"role": "user", "content": f"[I ran {call}]\n{result}"})
+
     def run(self, task: str) -> str:
         """Performs a single user task and returns the final response."""
         self.last_tokens = {"in": 0, "out": 0}
