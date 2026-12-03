@@ -108,11 +108,12 @@ grow in `/debug`. Set `max_steps = 1` and see what changes.
 
 ## Part 3. Extending the agent
 
-### [Lesson 5. Your first tool](lessons/05-your-first-tool.md) 🚧
+### [Lesson 5. Writing your first tool](lessons/05-your-first-tool.md)
 
 **Goal:** write your own tool and connect it to the agent.
 
-- The `current_time` tool step by step
+- How `current_time` is built, then our own `unix_time` tool: a small model gets Unix timestamps and weekdays wrong when it works them out itself
+- Registering a tool in `cli.py`: why every extra tool costs tokens
 - Why the `description` matters more than the code
 - The tool result is read by the model, not a human: short plain text, no colors
 - Testing a tool with `pytest`

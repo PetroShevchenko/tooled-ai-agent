@@ -251,47 +251,34 @@ You are a helpful assistant. Use the calculator tool for any calculations.
 
 ## Add your own tool
 
-1. Create a file in `src/tooled_ai_agent/tools/`, for example `current_time.py`:
+A tool is a subclass of `Tool` with a `name`, a `description` (the model sees
+only this text), `parameters` (JSON Schema of the arguments) and a `run()` method
+that returns a short plain string. For a complete example, see
+`src/tooled_ai_agent/tools/current_time.py`.
 
-   ```python
-   from datetime import datetime
-   from zoneinfo import ZoneInfo
-
-   from ..core.tool import Tool
-
-
-   class CurrentTimeTool(Tool):
-       name = "current_time"
-       description = (  # the model sees ONLY this text
-           "Returns the current date and time. "
-           "Use it whenever the answer depends on today's date or the current time."
-       )
-       parameters = {  # JSON Schema of the arguments
-           "type": "object",
-           "properties": {
-               "timezone": {"type": "string", "description": "IANA time zone, e.g. 'Europe/Kyiv'"}
-           },
-           "required": [],
-       }
-
-       def run(self, timezone: str | None = None) -> str:
-           now = datetime.now(ZoneInfo(timezone)) if timezone else datetime.now().astimezone()
-           return now.strftime("%Y-%m-%d %H:%M:%S %Z (%A)")
-   ```
-
+1. Create a file in `src/tooled_ai_agent/tools/`, for example `my_tool.py`,
+   with a `MyTool(Tool)` class.
 2. Export it in `src/tooled_ai_agent/tools/__init__.py`:
 
    ```python
-   from .current_time import CurrentTimeTool
+   from .my_tool import MyTool
    ```
 
-3. Register it in `src/tooled_ai_agent/cli.py`:
+3. Register it in `src/tooled_ai_agent/cli.py` and check it with `/tools`:
 
    ```python
-   tools = ToolRegistry([CalculatorTool(), CurrentTimeTool()])
+   tools = ToolRegistry([CalculatorTool(), CurrentTimeTool(), MyTool()])
    ```
 
+4. Add a test for it in `tests/test_tools.py`.
+
 Exceptions raised in `run()` are returned to the model as text, so it can correct itself.
+Every registered tool adds its description to each request to the model, so register
+only the tools the agent needs.
+
+[Lesson 5](https://petroshevchenko.github.io/tooled-ai-agent/lessons/05-your-first-tool/)
+walks through writing a `unix_time` tool step by step
+([українською](https://petroshevchenko.github.io/tooled-ai-agent/uk/lessons/05-your-first-tool/)).
 
 ## Development
 
