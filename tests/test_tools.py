@@ -3,7 +3,8 @@ import re
 import pytest
 
 from tooled_ai_agent.core.tool import Tool, ToolRegistry
-from tooled_ai_agent.tools import CalculatorTool, CurrentTimeTool
+from tooled_ai_agent.tools import CalculatorTool, CurrentTimeTool, ListFilesTool
+from tooled_ai_agent.tools.sandbox import safe_path
 
 
 def test_calculator_arithmetic():
@@ -63,3 +64,36 @@ def test_tools_command_lists_and_describes(capsys):
 
     show_tools(reg, "nope")
     assert "Unknown tool" in capsys.readouterr().out
+
+
+@pytest.fixture
+def project(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "main.py").write_text("print('hi')\n")
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "README.md").write_text("x" * 2048)
+    return tmp_path
+
+
+def test_list_files_lists_dirs_first_and_sizes(project):
+    out = ListFilesTool(project).run()
+    assert out.splitlines() == ["src/", "README.md  (2.0 KB)"]  # .git is hidden
+    assert ListFilesTool(project).run("src") == "main.py  (12 B)"
+
+
+def test_list_files_errors(project):
+    tool = ListFilesTool(project)
+    with pytest.raises(ValueError, match="does not exist"):
+        tool.run("nope")
+    with pytest.raises(ValueError, match="not a directory"):
+        tool.run("README.md")
+
+
+def test_safe_path_blocks_escape(project):
+    assert safe_path(project, "src/../src") == (project / "src").resolve()
+    with pytest.raises(ValueError, match="outside"):
+        safe_path(project, "..")
+    with pytest.raises(ValueError, match="outside"):
+        safe_path(project, "/etc")
+    with pytest.raises(ValueError, match="outside"):
+        ListFilesTool(project).run("../..")

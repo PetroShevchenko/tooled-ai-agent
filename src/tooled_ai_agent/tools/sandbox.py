@@ -1,0 +1,28 @@
+"""Sandbox for file tools: the agent may touch only the working directory."""
+
+from pathlib import Path
+
+# Folders that are noise for the model: version control, environments, caches.
+IGNORED_DIRS = {
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "node_modules",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+}
+
+
+def safe_path(root: Path, path: str) -> Path:
+    """Turns a path from the model into an absolute path inside root.
+
+    resolve() expands "..", and symlinks, so neither "../../etc"
+    nor a link pointing outside can escape the sandbox.
+    """
+    root = root.resolve()
+    full = (root / path).resolve()
+    if not full.is_relative_to(root):
+        raise ValueError(f"Access denied: '{path}' is outside the working directory.")
+    return full
