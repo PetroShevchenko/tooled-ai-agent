@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from typing import Any
 
-from ..colors import RED, RESET, YELLOW
+from ..colors import RESET, YELLOW
 
 
 class Tool(ABC):
@@ -63,9 +63,10 @@ class ToolRegistry:
     def execute(self, name: str, args: dict[str, Any]) -> str:
         tool = self._tools.get(name)
         if tool is None:
-            return f"{RED}Error: unknown tool '{name}'{RESET}"
+            return f"Error: unknown tool '{name}'"
         try:
             return tool.run(**args)
         except Exception as e:
-            # We return the error to the model as text—it will attempt to correct itself.
-            return f"{RED}Execution error {name}: {e}{RESET}"
+            # We return the error to the model as plain text so it can correct itself.
+            # No colors here: the model reads this, not a person.
+            return f"Execution error {name}: {e}"

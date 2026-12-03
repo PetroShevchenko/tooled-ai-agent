@@ -30,6 +30,9 @@ def test_registry_executes_and_reports_errors():
     assert reg.execute("calculator", {"expression": "1 + 1"}) == "2"
     assert "unknown tool" in reg.execute("nope", {})
     assert "Execution error" in reg.execute("calculator", {"expression": "x"})
+    # the model reads these messages: no terminal color codes
+    assert "\x1b" not in reg.execute("nope", {})
+    assert "\x1b" not in reg.execute("calculator", {"expression": "x"})
 
 
 def test_registry_rejects_duplicates():

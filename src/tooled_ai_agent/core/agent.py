@@ -104,12 +104,13 @@ class Agent:
             args = json.loads(call.function.arguments or "{}")
         except json.JSONDecodeError:
             args = {}
-            result = f"{RED}Error: arguments are not valid JSON{RESET}"
+            result = "Error: arguments are not valid JSON"
         else:
             result = self.tools.execute(name, args)
 
         if self.config.agent.verbose:
-            print(f"  {GRAY}⎿ {name}({args}) → {result}{RESET}")
+            color = RED if result.startswith(("Error", "Execution error")) else GRAY
+            print(f"  {GRAY}⎿ {name}({args}) →{RESET} {color}{result}{RESET}")
             if self.session:
                 self.session.log_tool(name, args, result)
 
