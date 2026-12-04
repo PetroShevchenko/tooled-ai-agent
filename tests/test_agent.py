@@ -60,4 +60,12 @@ def test_run_command_quiet_and_errors(capsys):
     assert "JSON" in capsys.readouterr().out
     handle_command('/run calculator ["1 + 1"]', agent, session=None)
     assert "JSON object" in capsys.readouterr().out
+    handle_command("/run calculator", agent, session=None)
+    out = capsys.readouterr().out
+    assert "Missing required parameter: expression" in out
+    assert "Usage:" in out and '/run calculator {"expression": "<expression>"}' in out
+    handle_command('/run calculator {"expr": "1"}', agent, session=None)
+    assert "Missing required parameter" in capsys.readouterr().out
+    handle_command('/run calculator {"expression": "1", "x": 1}', agent, session=None)
+    assert "Unknown parameter: x" in capsys.readouterr().out
     assert len(agent.messages) == before  # nothing reached the history

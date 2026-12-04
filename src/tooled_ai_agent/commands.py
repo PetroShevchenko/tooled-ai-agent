@@ -6,6 +6,7 @@ from pathlib import Path
 from .colors import GRAY, GREEN, RED, RESET, YELLOW
 from .core import Agent, Config, ToolRegistry
 from .core.session import SessionLog, list_sessions, search
+from .core.tool import Tool
 
 COMMANDS = [
     ("/help", "show this help"),
@@ -15,7 +16,7 @@ COMMANDS = [
     ("/usage", "show token usage"),
     ("/debug [on|off]", "show raw requests and responses"),
     ("/tools [name]", "list tools, or show one tool as the model sees it"),
-    ("/run <tool> [json]", "run a tool yourself; the model sees the result"),
+    ("/run <tool> [json]", "run a tool yourself; the model sees the result (see /tools <name>)"),
     ("/run --quiet ...", "run a tool, keep the result out of the history"),
     ("/history", "recent sessions"),
     ("/search <words>", "search questions in all sessions"),
@@ -58,8 +59,34 @@ def show_tools(tools: ToolRegistry, name: str = "") -> None:
         print(f"{RED}Unknown tool '{name}'. Available: {', '.join(t.name for t in tools)}{RESET}")
         return
     print(f"{YELLOW}{tool.name}{RESET}\n  {tool.description}")
+    print_params(tool)
+
+
+def usage(tool: Tool) -> str:
+    """How to call a tool by hand, built from its JSON schema:
+    /run find_files {"pattern": "<pattern>"}
+    """
     props = tool.parameters.get("properties", {})
     required = tool.parameters.get("required", [])
+    if not required:
+        # nothing is required: the bare call works; show one optional to hint the format
+        if not props:
+            return f"/run {tool.name}"
+        first = next(iter(props))
+        return f"/run {tool.name}  or  /run {tool.name} {_example({first: props[first]})}"
+    return f"/run {tool.name} {_example({n: props.get(n, {}) for n in required})}"
+
+
+def _example(props: dict) -> str:
+    # placeholders by type: "<path>" for strings, 0 for numbers, ...
+    placeholders = {"integer": 0, "number": 0, "boolean": False, "array": [], "object": {}}
+    return json.dumps({n: placeholders.get(p.get("type"), f"<{n}>") for n, p in props.items()})
+
+
+def print_params(tool: Tool) -> None:
+    props = tool.parameters.get("properties", {})
+    required = tool.parameters.get("required", [])
+    print(f"  {GRAY}Usage:{RESET} {usage(tool)}")
     if not props:
         print(f"{GRAY}  No parameters.{RESET}")
     for pname, p in props.items():
@@ -67,6 +94,18 @@ def show_tools(tools: ToolRegistry, name: str = "") -> None:
         print(f"  {GREEN}{pname}{RESET} {GRAY}({p.get('type', 'any')}, {mark}){RESET}")
         if "description" in p:
             print(f"    {GRAY}{p['description']}{RESET}")
+
+
+def check_args(tool: Tool, args: dict) -> str | None:
+    """Catches a wrong call before run(): a clear message instead of a TypeError."""
+    props = tool.parameters.get("properties", {})
+    missing = [n for n in tool.parameters.get("required", []) if n not in args]
+    unknown = [n for n in args if n not in props]
+    if missing:
+        return f"Missing required parameter: {', '.join(missing)}"
+    if unknown:
+        return f"Unknown parameter: {', '.join(unknown)}"
+    return None
 
 
 def run_tool(agent: Agent, session: SessionLog | None, arg: str) -> None:
@@ -81,17 +120,23 @@ def run_tool(agent: Agent, session: SessionLog | None, arg: str) -> None:
         arg = arg.removeprefix("--quiet").strip()
     name, _, raw_args = arg.partition(" ")
 
-    if agent.tools.get(name) is None:
+    tool = agent.tools.get(name)
+    if tool is None:
         names = ", ".join(t.name for t in agent.tools)
         print(f"{RED}Unknown tool '{name}'. Available: {names}{RESET}")
         return
     try:
         args = json.loads(raw_args) if raw_args.strip() else {}
+        if not isinstance(args, dict):
+            raise ValueError("Arguments must be a JSON object")
+        error = check_args(tool, args)
     except json.JSONDecodeError as e:
-        print(f'{RED}Arguments must be JSON, e.g. {{"path": "src"}}: {e}{RESET}')
-        return
-    if not isinstance(args, dict):
-        print(f'{RED}Arguments must be a JSON object, e.g. {{"path": "src"}}{RESET}')
+        error = f"Arguments must be JSON: {e}"
+    except ValueError as e:
+        error = str(e)
+    if error:
+        print(f"{RED}{error}{RESET}")
+        print_params(tool)  # show how to call it right
         return
 
     result = agent.tools.execute(name, args)  # same path as for the model: same sandbox
