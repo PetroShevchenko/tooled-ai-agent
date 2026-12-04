@@ -3,7 +3,12 @@ import re
 import pytest
 
 from tooled_ai_agent.core.tool import Tool, ToolRegistry
-from tooled_ai_agent.tools import CalculatorTool, CurrentTimeTool, ListFilesTool
+from tooled_ai_agent.tools import (
+    CalculatorTool,
+    CurrentTimeTool,
+    FindFilesTool,
+    ListFilesTool,
+)
 from tooled_ai_agent.tools.sandbox import safe_path
 
 
@@ -97,3 +102,31 @@ def test_safe_path_blocks_escape(project):
         safe_path(project, "/etc")
     with pytest.raises(ValueError, match="outside"):
         ListFilesTool(project).run("../..")
+
+
+def test_find_files_by_name_recursively(project):
+    (project / "src" / "pkg").mkdir()
+    (project / "src" / "pkg" / "util.py").write_text("")
+    (project / ".git" / "hook.py").write_text("")  # ignored folder
+    tool = FindFilesTool(project)
+    assert tool.run("*.py").splitlines() == ["src/main.py", "src/pkg/util.py"]
+    assert tool.run("readme*") == "README.md"  # case-insensitive
+    assert tool.run("*.py", path="src/pkg") == "src/pkg/util.py"
+    assert tool.run("src/*/*.py") == "src/pkg/util.py"  # '/' matches the path
+    assert "No files matching" in tool.run("*.rs")
+
+
+def test_find_files_limits_and_errors(project):
+    for i in range(FindFilesTool.MAX_RESULTS + 5):
+        (project / f"f{i}.txt").write_text("")
+    out = FindFilesTool(project).run("*.txt").splitlines()
+    assert len(out) == FindFilesTool.MAX_RESULTS + 1
+    assert out[-1].startswith("... and 5 more")
+
+    tool = FindFilesTool(project)
+    with pytest.raises(ValueError, match="empty"):
+        tool.run("  ")
+    with pytest.raises(ValueError, match="does not exist"):
+        tool.run("*", path="nope")
+    with pytest.raises(ValueError, match="outside"):
+        tool.run("*", path="..")
