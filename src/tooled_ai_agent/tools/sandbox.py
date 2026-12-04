@@ -1,5 +1,7 @@
 """Sandbox for file tools: the agent may touch only the working directory."""
 
+import os
+from collections.abc import Iterator
 from pathlib import Path
 
 # Folders that are noise for the model: version control, environments, caches.
@@ -26,3 +28,12 @@ def safe_path(root: Path, path: str) -> Path:
     if not full.is_relative_to(root):
         raise ValueError(f"Access denied: '{path}' is outside the working directory.")
     return full
+
+
+def walk_files(directory: Path) -> Iterator[Path]:
+    """All files under directory, sorted, skipping IGNORED_DIRS (like `find -type f`)."""
+    for dirpath, dirnames, filenames in os.walk(directory):
+        # prune in place, so os.walk never descends into .git, .venv, ...
+        dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS)
+        for name in sorted(filenames):
+            yield Path(dirpath) / name

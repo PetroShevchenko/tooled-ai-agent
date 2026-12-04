@@ -8,6 +8,7 @@ from tooled_ai_agent.tools import (
     CurrentTimeTool,
     FindFilesTool,
     ListFilesTool,
+    SearchFilesTool,
 )
 from tooled_ai_agent.tools.sandbox import safe_path
 
@@ -130,3 +131,37 @@ def test_find_files_limits_and_errors(project):
         tool.run("*", path="nope")
     with pytest.raises(ValueError, match="outside"):
         tool.run("*", path="..")
+
+
+def test_search_files_finds_lines(project):
+    (project / "src" / "util.py").write_text("import os\n\ndef helper():\n    return 'Hi'\n")
+    (project / "notes.md").write_text("say hi\n")
+    (project / ".git" / "config").write_text("hi\n")  # ignored folder
+    tool = SearchFilesTool(project)
+    assert tool.run("hi").splitlines() == [
+        "notes.md:1: say hi",
+        "src/main.py:1: print('hi')",
+        "src/util.py:4: return 'Hi'",  # case-insensitive, stripped
+    ]
+    assert tool.run("hi", pattern="*.md") == "notes.md:1: say hi"
+    assert tool.run("def", path="src/util.py") == "src/util.py:3: def helper():"
+    assert "No matches" in tool.run("nothing here")
+
+
+def test_search_files_skips_binary_and_limits(project):
+    (project / "image.png").write_bytes(b"\x89PNG\0hi")
+    (project / "big.txt").write_text("hi\n" * 300)
+    tool = SearchFilesTool(project)
+    out = tool.run("hi").splitlines()
+    assert len(out) == SearchFilesTool.MAX_MATCHES + 2
+    assert out[-2].startswith("... and 201 more matches")  # 300 + main.py - 100 shown
+    assert out[-1] == "(1 binary or large files skipped)"
+    (project / "long.txt").write_text("x" * 500 + "needle" + "y" * 500)
+    line = tool.run("needle").splitlines()[0]
+    assert "needle" in line and line.startswith("long.txt:1: …") and line.endswith("…")
+    assert len(line) < 250
+
+    with pytest.raises(ValueError, match="empty"):
+        tool.run(" ")
+    with pytest.raises(ValueError, match="outside"):
+        tool.run("hi", path="..")

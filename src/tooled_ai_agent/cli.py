@@ -41,7 +41,13 @@ from .commands import handle_command, print_models
 from .core import Agent, Config, ToolRegistry
 from .core.session import SessionLog
 from .core.system_prompt import add_system_prompt_argument, build_system_prompt
-from .tools import CalculatorTool, CurrentTimeTool, FindFilesTool, ListFilesTool
+from .tools import (
+    CalculatorTool,
+    CurrentTimeTool,
+    FindFilesTool,
+    ListFilesTool,
+    SearchFilesTool,
+)
 
 print(f"{GRAY}Loading LLM library...{RESET}\n", flush=True)
 
@@ -112,7 +118,13 @@ def main():
 
     try:
         tools = ToolRegistry(
-            [CalculatorTool(), CurrentTimeTool(), ListFilesTool(), FindFilesTool()]
+            [
+                CalculatorTool(),
+                CurrentTimeTool(),
+                ListFilesTool(),
+                FindFilesTool(),
+                SearchFilesTool(),
+            ]
         )
         if args.system_prompt:  # the CLI option overrides config.toml
             config.agent.system_prompt = build_system_prompt(args.system_prompt, tools)

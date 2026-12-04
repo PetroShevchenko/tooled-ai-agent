@@ -1,11 +1,10 @@
 """Tool: find files by name pattern (like `find -name`)."""
 
-import os
 from fnmatch import fnmatchcase
 from pathlib import Path
 
 from ..core.tool import Tool
-from .sandbox import IGNORED_DIRS, safe_path
+from .sandbox import safe_path, walk_files
 
 
 class FindFilesTool(Tool):
@@ -48,17 +47,11 @@ class FindFilesTool(Tool):
         if not directory.is_dir():
             raise ValueError(f"'{path}' is a file, not a directory.")
 
-        # 'src/*.py' compares the whole path, '*.py' only the name; case-insensitive
-        # on every OS, so 'readme*' finds README.md on Linux too
-        match_path = "/" in pattern
-        found: list[str] = []
-        for dirpath, dirnames, filenames in os.walk(directory):
-            # prune in place, so os.walk never descends into .git, .venv, ...
-            dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS)
-            for name in sorted(filenames):
-                rel = (Path(dirpath) / name).relative_to(self.root).as_posix()
-                if fnmatchcase((rel if match_path else name).lower(), pattern.lower()):
-                    found.append(rel)
+        found = [
+            rel
+            for file in walk_files(directory)
+            if name_matches(rel := file.relative_to(self.root).as_posix(), pattern)
+        ]
 
         if not found:
             return f"No files matching '{pattern}' in '{path}'."
@@ -68,3 +61,12 @@ class FindFilesTool(Tool):
                 f"... and {len(found) - self.MAX_RESULTS} more (narrow the pattern or the path)"
             )
         return "\n".join(lines)
+
+
+def name_matches(rel_path: str, pattern: str) -> bool:
+    """'src/*.py' compares the whole path, '*.py' only the file name.
+
+    Case-insensitive on every OS, so 'readme*' finds README.md on Linux too.
+    """
+    target = rel_path if "/" in pattern else rel_path.rsplit("/", 1)[-1]
+    return fnmatchcase(target.lower(), pattern.lower())
