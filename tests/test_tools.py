@@ -8,6 +8,7 @@ from tooled_ai_agent.tools import (
     CurrentTimeTool,
     FindFilesTool,
     ListFilesTool,
+    ReadFileTool,
     SearchFilesTool,
 )
 from tooled_ai_agent.tools.sandbox import safe_path
@@ -143,9 +144,9 @@ def test_search_files_finds_lines(project):
         "src/main.py:1: print('hi')",
         "src/util.py:4: return 'Hi'",  # case-insensitive, stripped
     ]
-    assert tool.run("hi", pattern="*.md") == "notes.md:1: say hi"
+    assert tool.run("hi", path="notes.md") == "notes.md:1: say hi"
     assert tool.run("def", path="src/util.py") == "src/util.py:3: def helper():"
-    assert "No matches" in tool.run("nothing here")
+    assert tool.run("nothing here") == "No matches for 'nothing here' in '.'."
 
 
 def test_search_files_skips_binary_and_limits(project):
@@ -165,3 +166,29 @@ def test_search_files_skips_binary_and_limits(project):
         tool.run(" ")
     with pytest.raises(ValueError, match="outside"):
         tool.run("hi", path="..")
+
+
+def test_read_file_numbers_lines_and_pages(project):
+    tool = ReadFileTool(project)
+    assert tool.run("src/main.py") == "   1  print('hi')"
+    (project / "long.txt").write_text("".join(f"line {i}\n" for i in range(1, 251)))
+    first = tool.run("long.txt").splitlines()
+    assert first[0] == "   1  line 1"
+    assert first[-1] == "... lines 201-250 not shown: call again with offset=201"
+    rest = tool.run("long.txt", offset=201).splitlines()
+    assert rest[0] == " 201  line 201" and rest[-1] == " 250  line 250"
+
+
+def test_read_file_errors(project):
+    tool = ReadFileTool(project)
+    (project / "image.png").write_bytes(b"\x89PNG\0")
+    for path, message in [
+        ("nope.txt", "does not exist"),
+        ("src", "is a directory"),
+        ("image.png", "binary"),
+        ("../secret.txt", "outside"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            tool.run(path)
+    with pytest.raises(ValueError, match="only 1 lines"):
+        tool.run("src/main.py", offset=5)

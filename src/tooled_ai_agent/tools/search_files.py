@@ -3,8 +3,7 @@
 from pathlib import Path
 
 from ..core.tool import Tool
-from .find_files import name_matches
-from .sandbox import safe_path, walk_files
+from .sandbox import is_binary, safe_path, walk_files
 
 
 class SearchFilesTool(Tool):
@@ -28,11 +27,6 @@ class SearchFilesTool(Tool):
                 "description": "Directory or file to search in, relative to the working "
                 "directory. Omit to search the whole working directory.",
             },
-            "pattern": {
-                "type": "string",
-                "description": "Only search files whose name matches this pattern, "
-                "e.g. '*.py' or '*.md'. Omit to search all files.",
-            },
         },
         "required": ["query"],
     }
@@ -44,7 +38,7 @@ class SearchFilesTool(Tool):
     def __init__(self, root: Path | str | None = None) -> None:
         self.root = Path(root or Path.cwd()).resolve()
 
-    def run(self, query: str, path: str = ".", pattern: str = "*") -> str:
+    def run(self, query: str, path: str = ".") -> str:
         if not query.strip():
             raise ValueError("Query must not be empty.")
         target = safe_path(self.root, path)
@@ -57,8 +51,6 @@ class SearchFilesTool(Tool):
         total = skipped = 0
         for file in files:
             rel = file.relative_to(self.root).as_posix()
-            if not name_matches(rel, pattern):
-                continue
             text = _read_text(file, self.MAX_FILE_SIZE)
             if text is None:
                 skipped += 1
@@ -74,7 +66,7 @@ class SearchFilesTool(Tool):
         lines = matches or [f"No matches for '{query}' in '{path}'."]
         if total > len(matches):
             lines.append(
-                f"... and {total - len(matches)} more matches (narrow the query, path or pattern)"
+                f"... and {total - len(matches)} more matches (narrow the query or the path)"
             )
         if skipped:
             lines.append(f"({skipped} binary or large files skipped)")
@@ -89,7 +81,7 @@ def _read_text(file: Path, max_size: int) -> str | None:
         data = file.read_bytes()
     except OSError:
         return None
-    if b"\0" in data[:8192]:  # the same heuristic git and grep use for "binary"
+    if is_binary(data):
         return None
     return data.decode("utf-8", errors="replace")
 

@@ -37,3 +37,8 @@ def walk_files(directory: Path) -> Iterator[Path]:
         dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS)
         for name in sorted(filenames):
             yield Path(dirpath) / name
+
+
+def is_binary(data: bytes) -> bool:
+    """A NUL byte in the first 8 KB: the same heuristic git and grep use."""
+    return b"\0" in data[:8192]

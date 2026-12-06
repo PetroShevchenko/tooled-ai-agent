@@ -46,6 +46,7 @@ from .tools import (
     CurrentTimeTool,
     FindFilesTool,
     ListFilesTool,
+    ReadFileTool,
     SearchFilesTool,
 )
 
@@ -122,6 +123,7 @@ def main():
                 CalculatorTool(),
                 CurrentTimeTool(),
                 ListFilesTool(),
+                ReadFileTool(),
                 FindFilesTool(),
                 SearchFilesTool(),
             ]
