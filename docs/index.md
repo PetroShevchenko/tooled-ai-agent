@@ -121,15 +121,17 @@ grow in `/debug`. Set `max_steps = 1` and see what changes.
 **Practice:** write `exchange_rate` (the open National Bank of Ukraine API)
 or `get_weather` (Open-Meteo) on your own.
 
-### [Lesson 6. Reading and searching files](lessons/06-reading-and-searching-files.md) 🚧
+### [Lesson 6. Reading and searching files](lessons/06-reading-and-searching-files.md)
 
 **Goal:** let the agent find its way around project files safely.
 
-- `list_files` (like `ls`), `read_file` (like `cat`)
+- `list_files` (like `ls`), `read_file` (like `cat -n`, 200 lines at a time)
 - `find_files` — find files by name pattern (like `find`)
-- `search_files` — search text inside files (like `grep -r`)
-- Sandboxing: access to the working directory only (`safe_path`)
+- `search_files` — search text inside files (like `grep -rn`)
+- Sandboxing: access to the working directory only (`safe_path`), and why `..` and symlinks can't get around it
 - Size limits, binary files, ignored folders (`.git`, `.venv`)
+- Why `search_files` lost its `pattern` parameter: a small model kept filling it with the wrong thing
+- What the four file tools cost in tokens
 
 **Used later:** the Git assistant needs to understand code before changing it;
 SDD needs to find where to implement each task.
