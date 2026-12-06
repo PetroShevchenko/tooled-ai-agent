@@ -201,9 +201,7 @@ def run(self, path: str, offset: int = 1) -> str:
         for no, line in enumerate(lines[offset - 1 : end], offset)
     ]
     if end < len(lines):
-        out.append(
-            f"... lines {end + 1}-{len(lines)} not shown: call again with offset={end + 1}"
-        )
+        out.append(f"... lines {end + 1}-{len(lines)} not shown: call again with offset={end + 1}")
     return "\n".join(out)
 ```
 
