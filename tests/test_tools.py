@@ -6,6 +6,7 @@ from tooled_ai_agent.core.tool import Tool, ToolRegistry
 from tooled_ai_agent.tools import (
     CalculatorTool,
     CurrentTimeTool,
+    EditFileTool,
     FindFilesTool,
     ListFilesTool,
     ReadFileTool,
@@ -214,3 +215,41 @@ def test_write_file_errors(project):
     ]:
         with pytest.raises(ValueError, match=message):
             tool.run(path, "x")
+
+
+def test_edit_file_replaces_unique_fragment(project):
+    tool = EditFileTool(project)
+    (project / "app.py").write_text("a = 1\nb = 2\nc = 3\n")
+    assert tool.run("app.py", "b = 2\n", "b = 20\nd = 4\n") == (
+        "Edited 'app.py': replaced 1 lines at line 2 with 2 lines."
+    )
+    assert (project / "app.py").read_text() == "a = 1\nb = 20\nd = 4\nc = 3\n"
+    tool.run("app.py", "d = 4\n", "")  # empty new_text deletes
+    assert (project / "app.py").read_text() == "a = 1\nb = 20\nc = 3\n"
+
+
+def test_edit_file_keeps_crlf(project):
+    (project / "win.txt").write_bytes(b"one\r\ntwo\r\n")
+    EditFileTool(project).run("win.txt", "one\ntwo", "1\n2")
+    assert (project / "win.txt").read_bytes() == b"1\r\n2\r\n"
+
+
+def test_edit_file_errors(project):
+    tool = EditFileTool(project)
+    (project / "dup.txt").write_text("x\nx\n")
+    (project / "image.png").write_bytes(b"\x89PNG\0")
+    (project / "latin1.txt").write_bytes(b"caf\xe9")
+    for path, old, message in [
+        ("nope.txt", "x", "does not exist"),
+        ("src", "x", "is a directory"),
+        ("image.png", "x", "binary"),
+        ("latin1.txt", "caf", "not UTF-8"),
+        ("../secret.txt", "x", "outside"),
+        ("dup.txt", "", "empty"),
+        ("dup.txt", "y", "not found"),
+        ("dup.txt", "x", "occurs 2 times"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            tool.run(path, old, "z")
+    with pytest.raises(ValueError, match="the same"):
+        tool.run("dup.txt", "x", "x")
