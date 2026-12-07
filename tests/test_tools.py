@@ -10,6 +10,7 @@ from tooled_ai_agent.tools import (
     ListFilesTool,
     ReadFileTool,
     SearchFilesTool,
+    WriteFileTool,
 )
 from tooled_ai_agent.tools.sandbox import safe_path
 
@@ -192,3 +193,24 @@ def test_read_file_errors(project):
             tool.run(path)
     with pytest.raises(ValueError, match="only 1 lines"):
         tool.run("src/main.py", offset=5)
+
+
+def test_write_file_creates_and_overwrites(project):
+    tool = WriteFileTool(project)
+    assert (
+        tool.run("docs/notes/todo.md", "a\nb\n") == "Created 'docs/notes/todo.md' (2 lines, 4 B)."
+    )
+    assert (project / "docs/notes/todo.md").read_text() == "a\nb\n"
+    assert tool.run("src/main.py", "print('привіт')") == "Overwrote 'src/main.py' (1 lines, 21 B)."
+    assert (project / "src/main.py").read_bytes().decode() == "print('привіт')"
+
+
+def test_write_file_errors(project):
+    tool = WriteFileTool(project)
+    for path, message in [
+        ("src", "is a directory"),
+        (".", "is a directory"),
+        ("../x.txt", "outside"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            tool.run(path, "x")

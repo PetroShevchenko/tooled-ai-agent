@@ -48,6 +48,7 @@ from .tools import (
     ListFilesTool,
     ReadFileTool,
     SearchFilesTool,
+    WriteFileTool,
 )
 
 print(f"{GRAY}Loading LLM library...{RESET}\n", flush=True)
@@ -126,6 +127,7 @@ def main():
                 ReadFileTool(),
                 FindFilesTool(),
                 SearchFilesTool(),
+                WriteFileTool(),
             ]
         )
         if args.system_prompt:  # the CLI option overrides config.toml
