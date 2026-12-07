@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from ..core.tool import Tool
+from .diff import make_diff
 from .sandbox import is_binary, safe_path
 
 
@@ -13,7 +14,7 @@ class EditFileTool(Tool):
         "exactly once, copied character for character (including indentation), without "
         "the line numbers read_file shows. Include a few surrounding lines to make it "
         "unique. Prefer this to write_file for changes to an existing file. "
-        "Paths are relative to the working directory."
+        "Paths are relative to the working directory. The user is asked to confirm the change."
     )
     parameters = {
         "type": "object",
@@ -33,11 +34,27 @@ class EditFileTool(Tool):
         },
         "required": ["path", "old_text", "new_text"],
     }
+    requires_confirmation = True
 
     def __init__(self, root: Path | str | None = None) -> None:
         self.root = Path(root or Path.cwd()).resolve()
 
+    def preview(self, path: str, old_text: str, new_text: str) -> str:
+        _, text, new_content, _ = self._plan(path, old_text, new_text)
+        return make_diff(path, text, new_content)
+
     def run(self, path: str, old_text: str, new_text: str) -> str:
+        file, _, new_content, summary = self._plan(path, old_text, new_text)
+        with file.open("w", encoding="utf-8", newline="") as f:
+            f.write(new_content)
+        return summary
+
+    def _plan(self, path: str, old_text: str, new_text: str) -> tuple[Path, str, str, str]:
+        """Checks everything and computes the edit without writing.
+
+        Returns (file, current text, new text, summary for the model):
+        preview() and run() share it, so the diff shows exactly what is written.
+        """
         file = safe_path(self.root, path)
         if not file.exists():
             raise ValueError(f"'{path}' does not exist: use write_file to create it.")
@@ -75,12 +92,12 @@ class EditFileTool(Tool):
             )
 
         line = text[: text.index(old_text)].count("\n") + 1
-        with file.open("w", encoding="utf-8", newline="") as f:
-            f.write(text.replace(old_text, new_text, 1))
-
         old_lines = len(old_text.splitlines()) or 1
         new_lines = len(new_text.splitlines())
-        return f"Edited '{path}': replaced {old_lines} lines at line {line} with {new_lines} lines."
+        summary = (
+            f"Edited '{path}': replaced {old_lines} lines at line {line} with {new_lines} lines."
+        )
+        return file, text, text.replace(old_text, new_text, 1), summary
 
 
 def _crlf(s: str) -> str:

@@ -13,6 +13,7 @@ from tooled_ai_agent.tools import (
     SearchFilesTool,
     WriteFileTool,
 )
+from tooled_ai_agent.tools.diff import diff_stats
 from tooled_ai_agent.tools.sandbox import safe_path
 
 
@@ -253,3 +254,27 @@ def test_edit_file_errors(project):
             tool.run(path, old, "z")
     with pytest.raises(ValueError, match="the same"):
         tool.run("dup.txt", "x", "x")
+
+
+def test_write_file_preview_is_a_diff_and_changes_nothing(project):
+    tool = WriteFileTool(project)
+    assert tool.requires_confirmation
+    new = tool.preview("new.txt", "hello\n")
+    assert new.splitlines() == ["--- /dev/null", "+++ b/new.txt", "@@ -0,0 +1 @@", "+hello"]
+    assert not (project / "new.txt").exists()
+    diff = tool.preview("src/main.py", "print('bye')\n")
+    assert "-print('hi')" in diff and "+print('bye')" in diff
+    assert (project / "src/main.py").read_text() == "print('hi')\n"
+    (project / "image.png").write_bytes(b"\x89PNG\0")
+    with pytest.raises(ValueError, match="binary"):
+        tool.preview("image.png", "x")
+
+
+def test_edit_file_preview_matches_run(project):
+    tool = EditFileTool(project)
+    assert tool.requires_confirmation
+    diff = tool.preview("src/main.py", "'hi'", "'bye'")
+    assert diff_stats(diff) == (1, 1)
+    assert (project / "src/main.py").read_text() == "print('hi')\n"  # untouched
+    with pytest.raises(ValueError, match="not found"):
+        tool.preview("src/main.py", "nope", "x")  # errors come before the question

@@ -3,13 +3,22 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 from ..colors import GRAY, RED, RESET, YELLOW
 from ..spinner import Spinner
 from .config import Config, LLMConfig
 from .session import SessionLog
-from .tool import ToolRegistry
+from .tool import ToolRegistry, error_text
+
+# Answers a confirmation: (tool name, arguments, diff) -> apply or not.
+Confirm = Callable[[str, dict[str, Any], str], bool]
+
+DECLINED = (
+    "The user declined this change, nothing was changed. "
+    "Do not retry it: ask the user what they want instead."
+)
 
 
 class Agent:
@@ -29,6 +38,9 @@ class Agent:
         self.last_tokens = {"in": 0, "out": 0}
         self.session: SessionLog | None = None
         self.debug = False  # /debug: print raw requests and responses
+        # Asks the user before a tool with requires_confirmation runs.
+        # None declines every such call: no one to ask means no changes.
+        self.confirm: Confirm | None = None
         self.reset()
 
     # ----------------------------------------------------
@@ -51,6 +63,18 @@ class Agent:
         """
         call = f"{name} {json.dumps(args, ensure_ascii=False)}"
         self.messages.append({"role": "user", "content": f"[I ran {call}]\n{result}"})
+
+    def execute_tool(self, name: str, args: dict[str, Any]) -> str:
+        """Runs a tool; one that changes something runs only if the user agrees."""
+        tool = self.tools.get(name)
+        if tool is not None and tool.requires_confirmation:
+            try:
+                diff = tool.preview(**args)  # a failing call fails here, before asking
+            except Exception as e:
+                return error_text(name, e)
+            if self.confirm is None or not self.confirm(name, args, diff):
+                return DECLINED
+        return self.tools.execute(name, args)
 
     def run(self, task: str) -> str:
         """Performs a single user task and returns the final response."""
@@ -115,7 +139,7 @@ class Agent:
             args = {}
             result = "Error: arguments are not valid JSON"
         else:
-            result = self.tools.execute(name, args)
+            result = self.execute_tool(name, args)
 
         if self.config.agent.verbose:
             color = RED if result.startswith(("Error", "Execution error")) else GRAY

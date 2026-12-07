@@ -17,14 +17,24 @@ class Tool(ABC):
       description — when and why it should be called (the model sees ONLY this)
       parameters  — JSON Schema for the arguments
       run()       — the actual logic; returns a string
+
+    A tool that changes something (files, ...) also sets
+      requires_confirmation = True
+      preview()   — what run() would change (a diff), without changing it;
+                    the user sees it and decides whether run() is called
     """
 
     name: str
     description: str
     parameters: dict[str, Any]
+    requires_confirmation: bool = False
 
     @abstractmethod
     def run(self, **kwargs: Any) -> str: ...
+
+    def preview(self, **kwargs: Any) -> str:
+        """Describes the change run() would make. Raises the same errors as run()."""
+        return ""
 
     def schema(self) -> dict[str, Any]:
         """Tool description in a format understood by an LLM (OpenAI tools)."""
@@ -67,6 +77,12 @@ class ToolRegistry:
         try:
             return tool.run(**args)
         except Exception as e:
-            # We return the error to the model as plain text so it can correct itself.
-            # No colors here: the model reads this, not a person.
-            return f"Execution error {name}: {e}"
+            return error_text(name, e)
+
+
+def error_text(name: str, error: Exception) -> str:
+    """A tool error, returned to the model as plain text so it can correct itself.
+
+    No colors here: the model reads this, not a person.
+    """
+    return f"Execution error {name}: {error}"

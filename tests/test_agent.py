@@ -1,7 +1,12 @@
+import json
+
+import pytest
+
 from tooled_ai_agent.commands import handle_command
 from tooled_ai_agent.core import Agent, Config, ToolRegistry
+from tooled_ai_agent.core.agent import DECLINED
 from tooled_ai_agent.core.config import AgentConfig, LLMConfig
-from tooled_ai_agent.tools import CalculatorTool
+from tooled_ai_agent.tools import CalculatorTool, WriteFileTool
 
 
 def make_agent() -> Agent:
@@ -69,3 +74,83 @@ def test_run_command_quiet_and_errors(capsys):
     handle_command('/run calculator {"expression": "1", "x": 1}', agent, session=None)
     assert "Unknown parameter: x" in capsys.readouterr().out
     assert len(agent.messages) == before  # nothing reached the history
+
+
+# ----------------------------------------------------
+# confirmation of changes
+# ----------------------------------------------------
+
+
+def make_writer(tmp_path) -> Agent:
+    agent = make_agent()
+    agent.tools = ToolRegistry([CalculatorTool(), WriteFileTool(tmp_path)])
+    return agent
+
+
+def test_change_runs_only_after_yes(tmp_path):
+    agent = make_writer(tmp_path)
+    asked = []
+    agent.confirm = lambda name, args, diff: asked.append((name, diff)) or False
+    assert agent.execute_tool("write_file", {"path": "a.txt", "content": "x\n"}) == DECLINED
+    assert not (tmp_path / "a.txt").exists()
+    assert asked[0][0] == "write_file" and "+x" in asked[0][1]
+
+    agent.confirm = lambda name, args, diff: True
+    assert "Created 'a.txt'" in agent.execute_tool("write_file", {"path": "a.txt", "content": "x"})
+    assert (tmp_path / "a.txt").read_text() == "x"
+
+
+def test_no_confirm_callback_means_no_changes(tmp_path):
+    agent = make_writer(tmp_path)  # confirm is None: nobody to ask
+    assert agent.execute_tool("write_file", {"path": "a.txt", "content": "x"}) == DECLINED
+    assert not (tmp_path / "a.txt").exists()
+    assert agent.execute_tool("calculator", {"expression": "2 + 2"}) == "4"  # no question
+
+
+def test_failing_change_is_not_asked(tmp_path):
+    agent = make_writer(tmp_path)
+    agent.confirm = lambda *a: pytest.fail("must not ask about a call that fails")
+    result = agent.execute_tool("write_file", {"path": "../x.txt", "content": "x"})
+    assert result.startswith("Execution error write_file") and "outside" in result
+
+
+class FakeCall:
+    id = "call_1"
+
+    class function:  # noqa: N801 — mimics the litellm object
+        name = "write_file"
+        arguments = json.dumps({"path": "a.txt", "content": "x"})
+
+
+class FakeMessage:
+    content = None
+    tool_calls = [FakeCall()]
+
+    def model_dump(self, **kwargs):
+        return {"role": "assistant", "content": None, "tool_calls": [{"id": "call_1"}]}
+
+
+def test_ctrl_c_at_the_question_cancels_and_rolls_back(tmp_path):
+    agent = make_writer(tmp_path)
+    agent.config.agent.verbose = False
+    agent._call_llm = lambda step: FakeMessage()
+
+    def press_ctrl_c(*args):
+        raise KeyboardInterrupt
+
+    agent.confirm = press_ctrl_c
+    before = list(agent.messages)
+    with pytest.raises(KeyboardInterrupt):
+        agent.run("create a.txt")
+    assert agent.messages == before  # the unfinished exchange is gone
+    assert not (tmp_path / "a.txt").exists()
+
+
+def test_run_command_asks_too(tmp_path, capsys):
+    agent = make_writer(tmp_path)
+    before = len(agent.messages)
+    agent.confirm = lambda *a: False
+    handle_command('/run write_file {"path": "a.txt", "content": "x"}', agent, session=None)
+    assert "declined" in capsys.readouterr().out
+    assert len(agent.messages) == before  # a declined /run leaves no trace
+    assert not (tmp_path / "a.txt").exists()

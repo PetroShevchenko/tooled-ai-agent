@@ -38,6 +38,7 @@ from platformdirs import user_config_dir
 
 from .colors import BOLD, CYAN, GRAY, GREEN, RED, RESET, YELLOW
 from .commands import handle_command, print_models
+from .confirm import ask_confirmation
 from .core import Agent, Config, ToolRegistry
 from .core.session import SessionLog
 from .core.system_prompt import add_system_prompt_argument, build_system_prompt
@@ -135,6 +136,7 @@ def main():
         if args.system_prompt:  # the CLI option overrides config.toml
             config.agent.system_prompt = build_system_prompt(args.system_prompt, tools)
         agent = Agent(config, tools, model=args.model)
+        agent.confirm = ask_confirmation  # write_file, edit_file ask first
         session = SessionLog(agent.llm.name, agent.llm.model)
         agent.session = session
     except KeyError as e:

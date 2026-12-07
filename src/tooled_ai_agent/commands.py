@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .colors import GRAY, GREEN, RED, RESET, YELLOW
 from .core import Agent, Config, ToolRegistry
+from .core.agent import DECLINED
 from .core.session import SessionLog, list_sessions, search
 from .core.tool import Tool
 
@@ -139,8 +140,11 @@ def run_tool(agent: Agent, session: SessionLog | None, arg: str) -> None:
         print_params(tool)  # show how to call it right
         return
 
-    result = agent.tools.execute(name, args)  # same path as for the model: same sandbox
+    # same path as for the model: same sandbox, same confirmation
+    result = agent.execute_tool(name, args)
     print(result)
+    if result == DECLINED:
+        return
     if quiet:
         print(f"{GRAY}(not added to the history){RESET}")
         return
